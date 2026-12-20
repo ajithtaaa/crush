@@ -16,7 +16,7 @@ div{{position:absolute;width:100%;text-align:center;font-family:{F},sans-serif;f
 .l{{font-size:40px;line-height:70px}} .y{{color:#FFF500}} .n{{font-size:20px}} .s{{font-size:19px}} .en{{font-family:Roboto;font-weight:900;color:#FFF500}} .r{{font-family:Roboto;font-weight:900;font-size:.66em}}
 </style><body><div class=q>&#8220;</div>
 <div class=l style="top:{480-35*(len(wl)-2)}px">{"<br>".join(e(x) for x in wl)}<br><span class=y>{e(yl)}</span></div>
-<div class=n style="top:712px">&mdash;&mdash; {e(name)}</div>
+<div class=n style="top:712px">&mdash; {e(name)}</div>
 <div class=s style="top:790px;line-height:40px">{e("ഈ റീൽ സേവ് ചെയ്യൂ")} 📌<br>{e("ഒരു സുഹൃത്തിനു ഷെയർ ചെയ്യൂ")}<br><span class=en>STARTUP TALKS</span> {e("ഫോളോ ചെയ്യൂ")}</div></body>'''
 tmp=out[:-4]+'.html';open(tmp,'w').write(h)
 js=f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:720,height:1280}},deviceScaleFactor:2}});
