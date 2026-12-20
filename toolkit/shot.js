@@ -1,5 +1,5 @@
 // node shot.js DIR name1 name2 ...  -> name.png (720x1280) and name_2k.png (1440x2560), auto-fit width<=690
-const {chromium}=require('playwright');const [W,...names]=process.argv.slice(2);
+const {chromium}=require('playwright');let [W,...names]=process.argv.slice(2);W=require('path').resolve(W);
 (async()=>{const b=await chromium.launch();
 for(const [sc,suf] of [[1,''],[2,'_2k']]){const p=await b.newPage({viewport:{width:720,height:1280},deviceScaleFactor:sc});
 for(const n of names){await p.goto('file://'+W+'/'+n+'.html',{waitUntil:'networkidle'}).catch(()=>{});await p.evaluate(()=>document.fonts.ready);

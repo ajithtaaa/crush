@@ -3,18 +3,17 @@
 import sys,json,os,subprocess,html
 T=os.path.dirname(os.path.abspath(__file__))
 out,wl,yl,name=sys.argv[1],json.loads(sys.argv[2]),sys.argv[3],sys.argv[4]
-FML=os.path.exists(T+'/assets/fml.otf') and os.path.exists(T+'/fml.py')
-if FML: sys.path.insert(0,T); from fml import conv
-else: conv=lambda s:s
-F="FML" if FML else "'Noto Sans Malayalam'"
-e=lambda s:html.escape(conv(s))
+sys.path.insert(0,T); from fml import parts
+F='FML'
+import re
+e=lambda s:''.join((f'<span class=r>{html.escape(p)}</span>' if en else html.escape(p)) for en,p in parts(s))
 h=f'''<!doctype html><meta charset=utf-8><style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wdth,wght@62.5..100,800&family=Roboto:wght@900&display=block');
-@font-face{{font-family:FML;src:url({T}/assets/fml.otf)}}
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@900&display=block');
+@font-face{{font-family:FML;src:url({T}/assets/FML-Padmanabha-Bold.ttf)}}
 html,body{{margin:0;width:720px;height:1280px;background:#000;overflow:hidden}}
 div{{position:absolute;width:100%;text-align:center;font-family:{F},sans-serif;font-weight:800;color:#fff}}
 .q{{top:345px;font-family:Roboto;font-size:130px;color:#FFF500;line-height:1}}
-.l{{font-size:40px;line-height:70px}} .y{{color:#FFF500}} .n{{font-size:20px}} .s{{font-size:19px}} .en{{font-family:Roboto;font-weight:900;color:#FFF500}}
+.l{{font-size:40px;line-height:70px}} .y{{color:#FFF500}} .n{{font-size:20px}} .s{{font-size:19px}} .en{{font-family:Roboto;font-weight:900;color:#FFF500}} .r{{font-family:Roboto;font-weight:900;font-size:.66em}}
 </style><body><div class=q>&#8220;</div>
 <div class=l style="top:{480-35*(len(wl)-2)}px">{"<br>".join(e(x) for x in wl)}<br><span class=y>{e(yl)}</span></div>
 <div class=n style="top:712px">&mdash;&mdash; {e(name)}</div>
