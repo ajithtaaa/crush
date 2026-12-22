@@ -1,4 +1,4 @@
-import { G, U, GW, UW, ft } from './plan.js'
+import { ft } from './plan.js'
 const R = (x, y, w, h, f, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`
 const L = (x, y, a, b, c = 'var(--fur)', w = .025) => `<path d="M${x} ${y}L${a} ${b}" stroke="${c}" stroke-width="${w}" fill="none"/>`
 const T = (x, y, s, z = .2, e = '') => `<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" fill="var(--ink)" ${e}>${s}</text>`
@@ -21,7 +21,7 @@ const open = ([h, a, t, , , os]) => os.map(([k, s, l, e, d]) => {
   return o + (e ? leaf(h, f, s + l, s, d) : leaf(h, f, s, s + l, d))
 }).join('')
 const lab = ([n, x, y, w, d, c, a, b]) => {
-  if (!a || n == 'Entrance') return a ? T(a, b, n, .17) : ''
+  if (!a || n == 'Entrance' || n == 'Hall') return a ? T(a, b, n, .17) : ''
   const small = w < 1.5, z = small ? .165 : .22, s = n.replace(/^(Shared|Upper) bath/, 'Bath')
   return T(a, b, s, z, 'font-weight="700"') + T(a, b + z * 1.15, ft(w) + ' ×', z * .92, small ? '' : 'visibility="hidden"') + (small ? T(a, b + z * 2.2, ft(d), z * .92) : T(a, b + z * 1.15, `${ft(w)} × ${ft(d)}`, z * .92) + T(a, b + z * 2.2, `${w.toFixed(1)} × ${d.toFixed(1)} m`, z * .85, 'opacity=".75"'))
 }
@@ -32,22 +32,27 @@ const dim = (x, y, a, b, s) => x == a ? L(x, y, x, b, 'var(--mute)') + L(x - .08
 const north = (x, y) => `<path d="M${x} ${y - .45}L${x + .19} ${y + .15}L${x} ${y + .03}L${x - .19} ${y + .15}Z" fill="var(--tile)"/>` + T(x, y - .53, 'N', .26, 'font-weight="700"')
 const rooms = a => a.map(r => R(r[1], r[2], r[3], r[4], col[r[5]])).join('')
 const svg = (b, t, vb) => `<svg viewBox="${vb}" role="img" aria-label="${t}">${b}</svg>`
-export function groundPlan() {
-  let o = rooms(G) + R(5.5, 4.5, 1.05, .22, 'var(--room)') + GW.map(wall).join('') + GW.map(open).join('')
-  for (let i = 0; i <= 12; i++) o += L(5.6, 3.7 + i * .25, 6.5, 3.7 + i * .25)
-  for (let i = 0; i <= 4; i++) o += L(4.6, 6.7 - i * .25, 5.55, 6.7 - i * .25)
-  o += L(5.6, 3.7, 5.6, 6.7) + L(6.05, 3.75, 6.05, 6.5, 'var(--tile)', .04) + `<path d="M5.93 6.32L6.05 6.55L6.17 6.32" fill="none" stroke="var(--tile)" stroke-width=".04"/>` + T(6.05, 3.6, 'Up') + T(5.08, 5.2, 'Store', .16) + T(5.08, 5.4, 'under', .16)
-  o += bed(.3, .85, 1.4, 1.95) + bed(.35, 5.75, 1.5, 1.8) + B(2.6, 6.75, .55, .8) + B(3.6, .3, 1.9, .7, .1) + B(3.4, 1.15, .7, 1.4, .1) + B(4.5, 1.25, .8, .45)
-  o += B(6.9, 1.7, 1.35, .8) + [7.05, 7.7].map(x => B(x, 1.3, .38, .32) + B(x, 2.58, .38, .32)).join('') + T(7.57, 2.17, 'Dining', .18) + R(8.2, .22, .58, .5, 'var(--out)') + T(8.49, .92, 'Pooja', .16)
-  o += `<path d="M8.25 5.75V7.05H6.62" fill="none" stroke="var(--fur)" stroke-width=".025"/>` + C(8.52, 5.95, .11, 'var(--tile)') + C(8.52, 6.28, .11, 'var(--tile)') + T(8.07, 6.0, 'Hob', .15) + B(7.35, 7.13, .6, .36) + T(7.1, 7.38, 'Sink', .15) + wc(3.9, 7.55) + B(4.12, 5.45, .35, .32, .1)
-  o += G.map(lab).join('') + L(-.55, 3.75, 1.25, 3.75, 'var(--tile)', .045) + `<path d="M1.08 3.63L1.3 3.75L1.08 3.87" fill="none" stroke="var(--tile)" stroke-width=".045"/>`
-  return svg(o + dim(0, -.3, 9, -.3, `${ft(9)} · 9.0 m`) + dim(-.7, 0, -.7, 7.8, `${ft(7.8)} · 7.8 m`) + north(9.6, .8), 'Ground floor plan', '-1.1 -.75 11.2 8.75')
+const draw = L => L.map(([k, x, y, w, d]) => ({
+  bed: () => bed(x, y, w, d), ward: () => B(x, y, w, d), sofa: () => B(x, y, w, d, .1), table: () => B(x, y, w, d), basin: () => B(x, y, w, d, .1), wc: () => wc(x + w / 2, y + d),
+  tv: () => R(x, y, w, .05, 'var(--ink)'), pooja: () => R(x, y, w, d, 'var(--out)') + T(x + w / 2, y > 3 ? y - .07 : y + d + .18, 'Pooja', .15),
+  dining: () => B(x, y + .4, w, d - .8) + [.15, .8].map(a => B(x + a, y + .02, .38, .32) + B(x + a, y + d - .34, .38, .32)).join('') + T(x + w / 2, y + d / 2 + .06, 'Dining', .17),
+  hob: () => B(x, y, w, d) + C(x + .3, y + .2, .11, 'var(--tile)') + C(x + .3, y + .53, .11, 'var(--tile)'), sink: () => B(x, y, w, d) + B(x + w - .85, y + .1, .6, .36) })[k]()).join('')
+const flight2 = sy => [0, 1, 2, 3, 4].map(i => L(4.6, sy + 2 - i * .25, 5.55, sy + 2 - i * .25)).join('')
+export function groundPlan(P, bare) {
+  const { G, GW, F, w, d, sy, step } = P
+  let o = rooms(G) + R(5.5, sy - .2, 1.05, .22, 'var(--room)') + GW.map(wall).join('') + GW.map(open).join('')
+  for (let i = 0; i <= 12; i++) o += L(5.6, sy - 1 + i * .25, 6.5, sy - 1 + i * .25)
+  o += flight2(sy) + L(5.6, sy - 1, 5.6, sy + 2) + draw(F)
+  if (bare) return svg(o, P.name, `-.1 -.1 ${w + .2} ${d + .2}`)
+  o += L(6.05, sy - .95, 6.05, sy + 1.8, 'var(--tile)', .04) + `<path d="M5.93 ${sy + 1.62}L6.05 ${sy + 1.85}L6.17 ${sy + 1.62}" fill="none" stroke="var(--tile)" stroke-width=".04"/>` + T(6.05, sy - 1.1, 'Up') + T(5.08, sy + .5, 'Store', .16) + T(5.08, sy + .7, 'under', .16)
+  const e = step + .75; o += G.map(lab).join('') + L(-.55, e, 1.25, e, 'var(--tile)', .045) + `<path d="M1.08 ${e - .12}L1.3 ${e}L1.08 ${e + .12}" fill="none" stroke="var(--tile)" stroke-width=".045"/>`
+  return svg(o + dim(0, -.3, w, -.3, `${ft(w)} · ${w.toFixed(1)} m`) + dim(-.7, 0, -.7, d, `${ft(d)} · ${d.toFixed(1)} m`) + north(w + .6, .8), 'Ground floor plan', `-1.1 -.75 ${w + 2.2} ${d + .95}`)
 }
-export function upperPlan() {
-  let o = R(0, 0, 9, 7.8, 'var(--out)', 'stroke="var(--fur)" stroke-width=".08"') + rooms(U) + R(4.45, 4.7, .2, .95, 'var(--room)') + UW.map(wall).join('') + UW.map(open).join('')
-  for (let i = 4; i <= 12; i++) o += L(5.6, 3.7 + i * .25, 6.5, 3.7 + i * .25)
-  for (let i = 0; i <= 4; i++) o += L(4.6, 6.7 - i * .25, 5.55, 6.7 - i * .25)
-  o += L(5.58, 4.7, 5.58, 6.7, 'var(--wall)', .06) + T(5.08, 5.25, 'Landing', .16) + L(5.08, 6.6, 5.08, 5.4, 'var(--tile)', .04)
-  o += bed(.35, 5.75, 1.5, 1.8) + B(2.6, 6.95, .55, .6) + wc(3.9, 7.55) + T(4.5, 2.1, 'Open terrace', .28, 'font-weight="700"') + T(4.5, 2.45, 'Clothes drying, water tank, room to extend later') + T(7.85, 6.2, 'Kitchen roof')
-  return svg(o + U.map(lab).join('') + dim(0, 8.25, 6.7, 8.25, `${ft(6.7)} · 6.7 m`) + dim(-.3, 4.5, -.3, 7.8, `${ft(3.3)} · 3.3 m`) + north(9.6, .8), 'Upper floor plan', '-1.1 -.2 11.2 8.65')
+export function upperPlan(P) {
+  const { U, UW, UF, w, d, sy } = P
+  let o = R(0, 0, w, d, 'var(--out)', 'stroke="var(--fur)" stroke-width=".08"') + rooms(U) + R(4.45, sy, .2, .95, 'var(--room)') + UW.map(wall).join('') + UW.map(open).join('')
+  for (let i = 4; i <= 12; i++) o += L(5.6, sy - 1 + i * .25, 6.5, sy - 1 + i * .25)
+  o += flight2(sy) + L(5.58, sy, 5.58, sy + 2, 'var(--wall)', .06) + T(5.08, sy + .55, 'Landing', .16) + L(5.08, sy + 1.9, 5.08, sy + .7, 'var(--tile)', .04) + draw(UF)
+  o += T(w / 2, sy - 2.3, 'Open terrace', .28, 'font-weight="700"') + T(w / 2, sy - 1.95, 'Glass rail on the front side, room to extend later')
+  return svg(o + U.map(lab).join('') + dim(0, d + .45, 6.7, d + .45, `${ft(6.7)} · 6.7 m`) + dim(-.3, sy - .2, -.3, d, `${ft(3.3)} · 3.3 m`) + north(w + .6, .8), 'Upper floor plan', `-1.1 -.2 ${w + 2.2} ${d + .85}`)
 }

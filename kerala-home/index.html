@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>1,000 sq ft Kerala home in 3D</title>
-<meta name="description" content="West-facing two-storey Kerala home, about 1,000 sq ft: two bedrooms down, one up, south-east kitchen. 3D model and floor plans.">
+<html lang="en"><head><meta charset="utf-8"><title>Modern Kerala home, three plans in 3D</title>
+<meta name="description" content="Three west-facing modern flat-roof Kerala home plans, about 1,000 sq ft: two bedrooms down, one up, south-east kitchen. Real-time 3D walkthrough and floor plans.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
@@ -18,13 +18,15 @@ button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:8px;backg
 #start{position:absolute;inset:auto 0 84px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 16px}#enter{background:#b0452a;color:#fff;font-size:20px;min-height:56px;padding:0 28px}#self{min-height:56px}
 #stick{position:absolute;left:20px;bottom:84px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.8);touch-action:none}#stick i{position:absolute;inset:34px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #view [hidden]{display:none}#view.big{position:fixed;inset:0;z-index:9;height:100dvh;max-height:none}#view:fullscreen{height:100%}#help{padding:12px max(5vw,16px);margin:0;background:#1d4a3a;color:#fff}
+#pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}#pick a{color:#17211d;background:#fff;border-radius:8px;padding:8px;text-decoration:none;font-weight:600;font-size:15px;line-height:1.25;display:flex;flex-direction:column;gap:6px;justify-content:space-between;color-scheme:light}#pick a[aria-current]{outline:4px solid #e9a27f}#pick svg{display:block;width:100%;height:clamp(64px,11vw,130px)}#pick a:focus-visible{outline:4px solid #fff}
 #fail{padding:40px 20px;color:#17211d;text-align:center}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 28px;padding:0;list-style:none;margin-block:0}.facts b{display:block;font-size:26px;line-height:1.2}
 .scroll{overflow-x:auto}.scroll svg{display:block;width:100%;min-width:600px;max-width:980px;height:auto;margin:auto;font-family:inherit}.tint{background:light-dark(#f1f5f1,#19221e)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 48px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}ul{padding-left:20px;margin:0}li{margin-bottom:8px}.facts li{margin:0}
 @media(max-width:600px){table{font-size:14px}nav{justify-content:start}#tags div{font-size:11px;padding:2px 5px}}
 </style></head><body>
-<header><h1>West-facing Kerala home, 1,000 sq ft</h1><p>Two bedrooms down, one up, south-east kitchen. Press Enter the home to walk in.</p></header>
+<header><h1>Modern Kerala home, 1,000 sq ft</h1><p>West-facing, flat roof, two bedrooms down and one up. No bedroom door faces another. Pick a plan, then walk in.</p>
+<div id="pick" role="group" aria-label="Choose a plan"></div></header>
 <div id="view"><div id="tags"></div>
 <div id="hud"><span id="room" aria-live="polite">Road</span><button id="body" aria-pressed="false">See person</button><button id="big">Full screen</button></div>
 <div id="start"><button id="enter">Enter the home</button><button id="self">Walk by myself</button></div>
@@ -32,20 +34,22 @@ button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:8px;backg
 <nav aria-label="Views"><button id="v-walk" data-v="walk" aria-pressed="true">Walk inside</button><button id="v-outside" data-v="outside" aria-pressed="false">Outside</button><button id="v-ground" data-v="ground" aria-pressed="false">Ground floor</button><button id="v-upper" data-v="upper" aria-pressed="false">Upper floor</button></nav></div>
 <p id="help">To walk, use the round joystick, or the W A S D or arrow keys. Drag the picture to look around. Doors open as you reach them, and you can climb the stairs.</p>
 <section class="tint"><ul class="facts" id="facts"></ul></section>
-<section><h2>Ground floor</h2><p>North is up, so the road and front door are on the left. Room sizes are inside the walls.</p><div class="scroll" id="g"></div></section>
-<section class="tint"><h2>Upper floor</h2><p>The bedroom and bathroom sit over the ones below. The rest is an open terrace, not counted in the 1,000 sq ft.</p><div class="scroll" id="u"></div></section>
+<section><h2 id="gh">Ground floor</h2><p id="line"></p><p>North is up, so the road and front door are on the left. Room sizes are inside the walls.</p><div class="scroll" id="g"></div></section>
+<section class="tint"><h2>Upper floor</h2><p>The bedroom and bathroom sit over the ones below, the same in every plan. The open terrace is not counted in the 1,000 sq ft.</p><div class="scroll" id="u"></div></section>
 <section><h2>Room sizes and cost</h2><div class="two"><table><thead><tr><th>Room</th><th>Feet</th><th>Metres</th><th>Sq ft</th></tr></thead><tbody id="rooms"></tbody></table><div><p id="cost"></p><p>The rates are from 2026 cost sites that disagree with each other, and usually leave out land, approvals, GST, professional fees and the compound wall. A small two-storey house can cost more per sq ft, so get written quotes.</p>
-<h3>Vastu placement</h3><ul><li>Main door in the 5th of nine parts of the west wall, counted from the north</li><li>Kitchen south-east, with the cook facing east</li><li>Main bedroom south-west, pooja unit north-east</li><li>Stairs on the south side, climbing clockwise</li><li>Well north-east, septic tank north-west</li></ul></div></div></section>
-<section class="tint"><h2>Confirm before building</h2><div class="two"><ul><li><b>Plot:</b> shown on an assumed 4 cents, 10.5 m along the road and 15.4 m deep. The gaps are 4.8 m in front, 1.6 m behind, 1.2 m north and 1.5 m south.</li><li><b>Stairs:</b> 0.9 m wide with 17.5 cm risers and 25 cm treads, to fit this size. One copy of the Kerala rules asks for 1.2 m, 15 cm and 30 cm. If your local body applies that to your house, the plan must grow.</li></ul><ul><li><b>Well and septic tank:</b> keep 7.5 m between them, and the same from neighbours’ wells.</li><li><b>Structure:</b> this is a concept, not a permit or construction drawing. A licensed engineer must check the site, soil, beams, slabs and current building rules.</li></ul></div></section>
+<h3>Vastu placement</h3><ul><li id="vastu"></li><li>Kitchen south-east, with the cook facing east</li><li>Main bedroom south-west</li><li>Stairs on the south side, climbing clockwise</li><li>Well north-east, septic tank north-west</li></ul></div></div></section>
+<section class="tint"><h2>Confirm before building</h2><div class="two"><ul><li id="plot"></li><li><b>Stairs:</b> 0.9 m wide with 17.5 cm risers and 25 cm treads, to fit this size. One copy of the Kerala rules asks for 1.2 m, 15 cm and 30 cm. If your local body applies that to your house, the plan must grow.</li></ul><ul><li><b>Well and septic tank:</b> keep 7.5 m between them, and the same from neighbours’ wells.</li><li><b>Flat roof:</b> it needs proper waterproofing and a slope to the drains for Kerala rain.</li><li><b>Structure:</b> this is a concept, not a permit or construction drawing. A licensed engineer must check the site, soil, beams, slabs and current building rules.</li></ul></div></section>
 <script type="module">
-import{G,U,ground,upper,SF,ft}from'./plan.js'
+import{plans,SF,ft}from'./plan.js'
 import{groundPlan,upperPlan}from'./plan2d.js'
-const $=i=>document.getElementById(i),ga=ground.w*ground.d*SF,ua=upper.w*upper.d*SF,t=Math.round(ga+ua),lk=r=>Math.round(t*r/1e5)
-$('g').innerHTML=groundPlan();$('u').innerHTML=upperPlan()
+const $=i=>document.getElementById(i),P=plans[new URLSearchParams(location.search).get('plan')-1]||plans[0],{G,U,ga,ua}=P,[px,py,pw,pd]=P.plot,m=n=>n.toFixed(1)+' m',t=Math.round(ga+ua),lk=r=>Math.round(t*r/1e5)
+$('pick').innerHTML=plans.map(p=>`<a href="?plan=${p.id}"${p==P?' aria-current="true"':''}>${groundPlan(p,true)}<span>Plan ${p.id}: ${p.name}</span></a>`).join('')
+$('g').innerHTML=groundPlan(P);$('u').innerHTML=upperPlan(P);$('gh').textContent=`Plan ${P.id} ground floor: ${P.name.toLowerCase()}`;$('line').textContent=P.line;$('vastu').textContent=P.vastu
+$('plot').innerHTML=`<b>Plot:</b> shown on an assumed 4 cents, ${m(pd)} along the road and ${m(pw)} deep. The gaps are ${m(px)} in front, ${m(pw-px-P.w)} behind, ${m(py)} north and ${m(pd-py-P.d)} south.`
 $('facts').innerHTML=[[t+' sq ft','total built area'],[Math.round(ga)+' sq ft','ground floor'],[Math.round(ua)+' sq ft','upper floor'],['3 bed, 2 bath','two bedrooms down, one up'],['4 cents','plot shown']].map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')
-$('rooms').innerHTML=[...G.filter(r=>r[0]!='Entrance'),...U.filter(r=>r[0]!='Stairs')].map(r=>`<tr><td>${r[0]}</td><td>${ft(r[3])} × ${ft(r[4])}</td><td>${r[3].toFixed(1)} × ${r[4].toFixed(r[4]*10%1>.01&&r[4]*10%1<.99?2:1)}</td><td>${Math.round(r[3]*r[4]*SF)}</td></tr>`).join('')
+$('rooms').innerHTML=[...G.filter(r=>r[0]!='Entrance'&&r[0]!='Hall'),...U.filter(r=>r[0]!='Stairs')].map(r=>`<tr><td>${r[0]}</td><td>${ft(r[3])} × ${ft(r[4])}</td><td>${r[3].toFixed(1)} × ${r[4].toFixed(r[4]*10%1>.01&&r[4]*10%1<.99?2:1)}</td><td>${Math.round(r[3]*r[4]*SF)}</td></tr>`).join('')
 $('cost').innerHTML=`At ₹2,000 to ₹2,500 per sq ft, a standard finish comes to about <b>₹${lk(2000)} to ${lk(2500)} lakh</b>. A premium finish at ₹3,000 or more starts near <b>₹${lk(3000)} lakh</b>.`
-try{const{start}=await import('./view3d.js'),v=start($('view'),$('tags'));window.home=v
+try{const{start}=await import('./view3d.js'),v=start($('view'),$('tags'),P);window.home=v
 const bs=[...document.querySelectorAll('[data-v]')],hide=(i,x)=>$(i).hidden=x
 const show=n=>{v.set(n);bs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==n));const w=n=='walk';hide('stick',true);hide('start',!w);hide('room',!w);hide('body',!w);if(w)v.reset()}
 bs.forEach(b=>b.onclick=()=>show(b.dataset.v));show('walk')
