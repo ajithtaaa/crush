@@ -19,7 +19,7 @@ A1=f'''<div class=w style="top:440px;font-size:42px;line-height:70px">{SAVE}<br>
 <div class=w style="top:640px"><div class="en y" style="font-size:66px;line-height:70px">STARTUP TALKS</div><div style="font-size:42px;line-height:66px">{FOL} ✅</div></div>'''
 A2=f'''<div class=w style="top:500px;font-size:40px;line-height:76px">{SAVE}<br>{SHARE}<br><span class="en y" style="font-size:44px">STARTUP TALKS</span> {FOL} ✅</div>'''
 A3=f'''<div class=w style="top:450px;font-size:42px;line-height:70px">{SAVE}<br>{SHARE}</div>
-<div class=w style="top:610px"><div style="width:120px;height:5px;background:#FFF500;margin:0 auto 30px"></div><div class="en y" style="font-size:66px;line-height:70px">STARTUP TALKS</div><div style="font-size:42px;line-height:66px">{FOL} ✅</div></div>'''
+<div class=w style="top:610px"><div style="width:120px;height:5px;background:#FFF500;margin:0 auto 30px"></div><div class="en y" style="font-size:44px;line-height:62px">STARTUP TALKS</div><div style="font-size:42px;line-height:66px">{FOL} ✅</div></div>'''
 body={'a1':A1,'a2':A2,'a3':A3,'a':A,'d':f'<div class=bg></div>'+A,
 'b':f'''<div class=w style="top:440px"><span class="box bw">{SAVE} 📌</span><br><span class="box bw">{SHARE} 🔁</span><br><span class="box by"><span class=en style="font-size:40px">STARTUP TALKS</span> {FOL}</span></div>''',
 'c':f'''<div class=w style="top:360px;font-size:30px;line-height:56px">{SAVE} 📌 &nbsp;<span class=en>|</span>&nbsp; {SHARE}</div>
