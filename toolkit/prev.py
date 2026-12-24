@@ -13,12 +13,12 @@ for i,s in enumerate(sl):
         for k,(src,t) in enumerate(s['clips']):
             b=subprocess.run(['ffmpeg','-v','error','-ss',str(t+0.2),'-i',src,'-frames:v','1','-f','image2pipe','-vcodec','png','-'],capture_output=True).stdout
             f=cover(Image.open(io.BytesIO(b)).convert('RGB')).convert('RGBA');f=Image.alpha_composite(Image.alpha_composite(f,base),wm)
-            tiles.append((f'{i}{"abcdefghijkl"[k]} clip',f))
+            tiles.append((f'clip {"abcdefghijkl"[k]}',f))
         continue
     p=f"{P}/{s['img']}.png" if os.path.exists(f"{P}/{s['img']}.png") else f"{P}/{s['img']}.jpg"
     f=cover(Image.open(p).convert('RGB')).convert('RGBA')
     for o in (base,wm,Image.open(f'{S}/{CAP}{i}.png').convert('RGBA')): f=Image.alpha_composite(f,o)
-    tiles.append((f'S{i+1 if i<7 else i}  ({s["img"]})',f))
+    k7+=1;tiles.append((f'S{k7}  ({s["img"]})',f))
 tiles.append(('END',Image.open(END).convert('RGBA').resize((720,1280))))
 cols=6;tw,th=300,533;rows=(len(tiles)+cols-1)//cols
 o=Image.new('RGB',(cols*(tw+10)+10,rows*(th+40)+10),'#111');g=ImageDraw.Draw(o)
