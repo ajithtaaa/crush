@@ -14,7 +14,7 @@ html,body{{margin:0;width:720px;height:1280px;background:#000;overflow:hidden}}
 .box{{display:inline-block;font-size:46px;line-height:46px;padding:15px 18px 14px;margin:9px 0}}
 .bw{{background:#fff;color:#000}} .by{{background:#FFF500;color:#000}}
 .pill{{display:inline-block;background:#FFF500;color:#000;font-size:48px;padding:22px 54px 18px;border-radius:60px}}'''
-A=f'''<div class=w style="top:420px;font-size:50px;line-height:96px">{SAVE} 📌<br>{SHARE} 🔁<br><span class="en y" style="font-size:58px">STARTUP TALKS</span><br>{FOL} ✅</div>'''
+A=f'''<div class=w style="top:420px;font-size:50px;line-height:96px">{SAVE}<br>{SHARE}<br><span class="en y" style="font-size:58px">STARTUP TALKS</span><br>{FOL} ✅</div>'''
 body={'a':A,'d':f'<div class=bg></div>'+A,
 'b':f'''<div class=w style="top:440px"><span class="box bw">{SAVE} 📌</span><br><span class="box bw">{SHARE} 🔁</span><br><span class="box by"><span class=en style="font-size:40px">STARTUP TALKS</span> {FOL}</span></div>''',
 'c':f'''<div class=w style="top:360px;font-size:30px;line-height:56px">{SAVE} 📌 &nbsp;<span class=en>|</span>&nbsp; {SHARE}</div>
